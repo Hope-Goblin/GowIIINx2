@@ -1,0 +1,12 @@
+/* What a game file may ask of the program, by name (game_file.c). A name is never taken out: old game files ask for it. */
+GAME_IMPORT(__divti3) GAME_IMPORT(__modti3) GAME_IMPORT(__udivti3) GAME_IMPORT(__umodti3)
+GAME_IMPORT(memcpy) GAME_IMPORT(memset) GAME_IMPORT(memmove) GAME_IMPORT(memcmp)
+GAME_IMPORT(g_cheat_health) GAME_IMPORT(g_engine_step) GAME_IMPORT(g_gfx_bloom) GAME_IMPORT(g_gfx_motion_blur) GAME_IMPORT(g_gfx_shadows)
+GAME_IMPORT(g_gow3_jobq_unlock_first) GAME_IMPORT(g_gow3_ncull) GAME_IMPORT(g_gow3_ngrid) GAME_IMPORT(g_gow3_nlista) GAME_IMPORT(g_gow3_nmarca)
+GAME_IMPORT(g_gow3_ntiles) GAME_IMPORT(g_x86_recip_fast) GAME_IMPORT(gow3_anim_espera) GAME_IMPORT(gow3_conta_esferas)
+GAME_IMPORT(gow3_conta_esferas_ret) GAME_IMPORT(gow3_contador) GAME_IMPORT(gow3_contador_fim) GAME_IMPORT(gow3_contador_zera)
+GAME_IMPORT(gow3_cull_esferas) GAME_IMPORT(gow3_cull_esferas_ret) GAME_IMPORT(gow3_cull_ossos) GAME_IMPORT(gow3_cull_ossos_ret)
+GAME_IMPORT(gow3_cut_resample) GAME_IMPORT(gow3_grid) GAME_IMPORT(gow3_grid_ret) GAME_IMPORT(gow3_hdr_slots) GAME_IMPORT(gow3_lattice_jobs)
+GAME_IMPORT(gow3_lista_esferas) GAME_IMPORT(gow3_lista_esferas_ret) GAME_IMPORT(gow3_marca_esferas) GAME_IMPORT(gow3_marca_esferas_ret)
+GAME_IMPORT(gow3_pool_alloc_seen) GAME_IMPORT(gow3_pool_trim) GAME_IMPORT(gow3_powerup_dispatch) GAME_IMPORT(gow3_stage) GAME_IMPORT(gow3_tiles)
+GAME_IMPORT(x64_dispatch) GAME_IMPORT(x64_import) GAME_IMPORT(x64_preempt_point) GAME_IMPORT(x64_spin_yield) GAME_IMPORT(x64_unimpl)

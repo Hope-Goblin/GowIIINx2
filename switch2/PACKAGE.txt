@@ -1,0 +1,30 @@
+GowIIINx2, God of War III Remastered on Switch 2 (kaiHEN), by HopeGobling - package built from your own dump
+Based on OlympusPort by KaueSantosOFC (GPL). Not affiliated with Sony or Santa Monica Studio.
+
+SD CARD
+  1. Copy the "switch" folder from here to the root of the SD card.
+  2. The game (about 24 GB): copy the "switch" folder from out/jogo_sd to the root of the SD card too.
+  You should end up with:
+     /switch/gow3/GowIIINx2.nro
+     /switch/gow3/game.nro
+     /switch/gow3/boot-linked.bin
+     /switch/gow3/game/CUSA01623/eboot.bin   (with EXEC, sce_module, sce_sys and the language folders beside it)
+
+RUN
+  Hold R while starting an installed game, so the Homebrew Menu opens with the game's full memory. Pick
+  "GowIIINx2". Not from the album: there is too little memory there.
+  Choose Play on the start screen. The shaders are already compiled (tcache_aot and dksh_pack files): the Shaders page
+  says whether they are all there. The few the PC could not foresee compile while you play, once.
+  Play docked or plugged in: on battery the console halves its CPU speed.
+  In game, + and - together open the same options as on the start screen.
+
+!! NEVER start the Switch 1 NRO (gow3_switch.nro) on a Switch 2. A Switch 1 NRO can leave the console on a black screen
+   with HOME not answering until you force it off. Do not keep it on this SD card.
+
+IF IT STOPS OR CRASHES, keep these files from /switch/gow3/ (switch2/kit/get-logs.bat brings them):
+  crash.txt   the report of a crash (where, and what the game was doing)
+  boot.txt    each start-up step as it was reached: its last line is where it stopped
+  status.txt  what the game was doing in its last second
+  gow3.log    the full log
+
+Do not share this package: it is made from your copy of the game.

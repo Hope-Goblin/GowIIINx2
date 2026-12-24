@@ -1,0 +1,233 @@
+diff --git a/source/ampere/dk_queue.cpp b/source/ampere/dk_queue.cpp
+index 52a4770..678b566 100644
+--- a/source/ampere/dk_queue.cpp
++++ b/source/ampere/dk_queue.cpp
+@@ -314,7 +314,13 @@ void Queue::addCmdMemory(size_t minReqSize)
+ 	bool peek = true;
+ 	while (!availableSize)
+ 	{
+-		waitFenceRing(peek);
++		bool waited = waitFenceRing(peek);
++		if (!peek && !waited && !m_cmdBufRing.reserve(offset, minReqSize))
++		{
++			// No fence left to wait for: nothing would ever free the memory
++			DK_ERROR(DkResult_OutOfMemory, "command memory ring exhausted");
++			return;
++		}
+ 		peek = false;
+ 		availableSize = m_cmdBufRing.reserve(offset, minReqSize);
+ 	}
+@@ -365,7 +371,9 @@ void Queue::onCmdBufAddMem(size_t minReqSize)
+ 	else
+ 	{
+ 		flush();
+-		shouldAddMem = minReqSize > m_cmdBufPerFenceSliceSize;
++		// flush() adds a slice of memory only if there was something to submit: the channel may have been kicked
++		// already by the last gpfifo entry, with this chunk at its end (then the caller got no memory, a fatal error)
++		shouldAddMem = !m_cmdBuf.hasRoomFor(minReqSize);
+ 	}
+ 	if (shouldAddMem)
+ 	{
+diff --git a/source/ampere/dk_swapchain.cpp b/source/ampere/dk_swapchain.cpp
+index 8f66d6d..783c740 100644
+--- a/source/ampere/dk_swapchain.cpp
++++ b/source/ampere/dk_swapchain.cpp
+@@ -6,6 +6,15 @@
+ #include "dk_image.h"
+ #include "nv_device.h"
+ 
++// Set before the swapchain is made: the core (-1: no thread) and the priority of the presentation thread;
++// any time: whether dkQueuePresentImage waits for the display as it does without the thread
++extern "C"
++{
++	int g_drakoPresentThreadCore = -1;
++	int g_drakoPresentThreadPriority = 0x2B;
++	int g_drakoPresentWait = 1;
++}
++
+ using namespace dk::detail;
+ using namespace maxwell;
+ 
+@@ -178,11 +187,30 @@ DkResult Swapchain::initialize(void* nativeWindow, DkImage const* const images[]
+ 		DK_WARNING("lower left origin swapchain images are not flipped on presentation yet");
+ #endif
+ 
++	if (g_drakoPresentThreadCore >= 0
++		&& R_SUCCEEDED(threadCreate(&m_thread, threadEntry, this, nullptr, 0x8000, g_drakoPresentThreadPriority, g_drakoPresentThreadCore)))
++	{
++		m_hasThread = R_SUCCEEDED(threadStart(&m_thread));
++		if (!m_hasThread)
++			threadClose(&m_thread);
++	}
++
+ 	return DkResult_Success;
+ }
+ 
+ Swapchain::~Swapchain()
+ {
++	if (m_hasThread)
++	{
++		mutexLock(&m_lock);
++		m_quit = true;
++		condvarWakeAll(&m_change);
++		mutexUnlock(&m_lock);
++		threadWaitForExit(&m_thread);
++		threadClose(&m_thread);
++		m_hasThread = false;
++	}
++
+ 	u64 freeSlots = 0;
+ 	if (m_layer && m_onScreen >= 0 && R_SUCCEEDED(vi2GetLayerAvailability(m_layer, &freeSlots)) && freeSlots)
+ 	{
+@@ -206,6 +234,51 @@ Swapchain::~Swapchain()
+ 	}
+ }
+ 
++void Swapchain::threadEntry(void* arg)
++{
++	static_cast<Swapchain*>(arg)->threadMain();
++}
++
++void Swapchain::threadMain()
++{
++	mutexLock(&m_lock);
++	for (;;)
++	{
++		while (!m_quit && m_queuedSlot < 0)
++			condvarWait(&m_change, &m_lock);
++		if (m_queuedSlot < 0)
++			break;
++		int slot = m_queuedSlot;
++		DkFence fence = m_queuedFence;
++		m_queuedSlot = -1;
++		mutexUnlock(&m_lock);
++		presentImage(slot, fence);
++		mutexLock(&m_lock);
++		m_busy = false;
++		condvarWakeAll(&m_change);
++	}
++	mutexUnlock(&m_lock);
++}
++
++void Swapchain::queuePresent(int imageSlot, DkFence const& fence, bool wait)
++{
++	if (!m_hasThread)
++	{
++		presentImage(imageSlot, fence);
++		return;
++	}
++	MutexHolder m{m_lock};
++	while (m_busy) // one waiting at most: the display's queue is not made longer than that
++		condvarWait(&m_change, &m_lock);
++	m_queuedSlot = imageSlot;
++	m_queuedFence = fence;
++	m_busy = true;
++	condvarWakeAll(&m_change);
++	while (wait && m_busy)
++		condvarWait(&m_change, &m_lock);
++}
++
++// With m_lock held
+ void Swapchain::releaseSlot(int imageSlot)
+ {
+ 	m_freeSlots[(m_freeHead + m_numFree) % m_numImages] = imageSlot;
+@@ -215,6 +288,9 @@ void Swapchain::releaseSlot(int imageSlot)
+ void Swapchain::acquireImage(int& imageSlot, DkFence& fence)
+ {
+ 	fence.m_type = DkFence::Empty;
++	MutexHolder m{m_lock};
++	while (!m_numFree && m_busy)
++		condvarWait(&m_change, &m_lock);
+ 	if (!m_numFree)
+ 	{
+ 		imageSlot = -1;
+@@ -272,10 +348,14 @@ void Swapchain::presentImage(int imageSlot, DkFence const& fence)
+ 	}
+ 	if (R_FAILED(rc))
+ 	{
+-		releaseSlot(imageSlot);
++		{
++			MutexHolder m{m_lock};
++			releaseSlot(imageSlot);
++		}
+ 		DK_ERROR(DkResult_Fail, "failed to enqueue buffer");
+ 		return;
+ 	}
++	MutexHolder m{m_lock};
+ 	m_onScreen = imageSlot;
+ 	m_slots[imageSlot].release = release;
+ 	releaseSlot(imageSlot);
+@@ -378,7 +458,7 @@ void dkQueuePresentImage(DkQueue obj, DkSwapchain swapchain, int imageSlot)
+ 	obj->flush();
+ 	if (fence.m_type == DkFence::Internal)
+ 		fence.m_internal.m_fence = obj->getSubmitFence();
+-	swapchain->presentImage(imageSlot, fence);
++	swapchain->queuePresent(imageSlot, fence, g_drakoPresentWait != 0);
+ }
+ 
+ //-----------------------------------------------------------------------------
+diff --git a/source/ampere/dk_swapchain.h b/source/ampere/dk_swapchain.h
+index 6cb7135..3d493e8 100644
+--- a/source/ampere/dk_swapchain.h
++++ b/source/ampere/dk_swapchain.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include "dk_private.h"
++#include "dk_fence.h"
+ 
+ namespace dk::detail
+ {
+@@ -29,6 +30,17 @@ class Swapchain : public ObjBase
+ 	int32_t m_crop[4];
+ 	bool m_hasCrop;
+ 
++	// Presentation from a thread of its own: vi2PresentLayer returns only when the display has room, and the thread
++	// that records the next frame waited there with the GPU running dry
++	Mutex m_lock;
++	CondVar m_change;
++	Thread m_thread;
++	DkFence m_queuedFence;
++	int m_queuedSlot;
++	bool m_hasThread, m_busy, m_quit;
++
++	static void threadEntry(void* arg);
++	void threadMain();
+ 	DkResult registerImage(uint32_t slot);
+ 	void retireImage(uint32_t slot);
+ 	void makePresentOptions(Vi2PresentOptions& opts, DkImage const& img);
+@@ -40,7 +52,8 @@ public:
+ 		m_slots{(Slot*)(void*)((DkImage const**)(void*)(this+1) + numImages)},
+ 		m_freeSlots{(uint32_t*)(void*)((Slot*)(void*)((DkImage const**)(void*)(this+1) + numImages) + numImages)},
+ 		m_numImages{}, m_freeHead{}, m_numFree{}, m_onScreen{-1},
+-		m_crop{}, m_hasCrop{}
++		m_crop{}, m_hasCrop{},
++		m_lock{}, m_change{}, m_thread{}, m_queuedFence{}, m_queuedSlot{-1}, m_hasThread{}, m_busy{}, m_quit{}
+ 	{ }
+ 	~Swapchain();
+ 
+@@ -55,6 +68,7 @@ public:
+ 	DkResult initialize(void* nativeWindow, DkImage const* const images[], uint32_t numImages);
+ 	void acquireImage(int& imageSlot, DkFence& fence);
+ 	void presentImage(int imageSlot, DkFence const& fence);
++	void queuePresent(int imageSlot, DkFence const& fence, bool wait);
+ 	void setCrop(int32_t left, int32_t top, int32_t right, int32_t bottom);
+ 	void setSwapInterval(uint32_t interval);
+ };
+diff --git a/source/dk_cmdbuf.h b/source/dk_cmdbuf.h
+index 8ea5345..a5d04f9 100644
+--- a/source/dk_cmdbuf.h
++++ b/source/dk_cmdbuf.h
+@@ -80,6 +80,13 @@ public:
+ 	constexpr bool isCapturing() const noexcept { return m_isCapturing; }
+ 	constexpr uint32_t getCmdOffset() const noexcept { return uint32_t((char*)(void*)m_cmdPos - (char*)(void*)m_cmdChunkStart); }
+ 	constexpr size_t getCtrlSpaceFree() const noexcept { return size_t((char*)(void*)m_ctrlEnd-(char*)(void*)m_ctrlPos); }
++	// Whether a request for this many bytes, reserved words included, fits in the current chunk
++	bool hasRoomFor(size_t bytes) const noexcept
++	{
++		size_t words = bytes/sizeof(maxwell::CmdWord);
++		words = words > m_numReservedWords ? words - m_numReservedWords : 0;
++		return m_cmdPos && m_cmdPos + words <= m_cmdEnd;
++	}
+ 	maxwell::CmdWord* requestCmdMem(uint32_t size);
+ 	CtrlCmdHeader* appendCtrlCmd(size_t size);
+ 

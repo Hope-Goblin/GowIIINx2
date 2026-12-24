@@ -1,0 +1,7 @@
+#version 450
+layout(local_size_x=8,local_size_y=8) in;
+layout(set=0,binding=0,std430) buffer A { uint data[]; } a; layout(set=0,binding=1,std430) readonly buffer B { float data[]; } b;
+layout(set=0,binding=2,r11f_g11f_b10f) uniform image2D im; layout(set=0,binding=3) uniform sampler2D t;
+shared uint acc[64];
+void main(){ acc[gl_LocalInvocationIndex]=floatBitsToUint(b.data[gl_GlobalInvocationID.x]); barrier(); memoryBarrierShared();
+ uint v=atomicAdd(a.data[0],acc[63-gl_LocalInvocationIndex]); imageStore(im,ivec2(gl_GlobalInvocationID.xy),textureLod(t,vec2(gl_WorkGroupID.xy)/vec2(gl_NumWorkGroups.xy),0.)*imageLoad(im,ivec2(0))); a.data[1+gl_LocalInvocationIndex]=v+a.data.length(); }
