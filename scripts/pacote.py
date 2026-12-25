@@ -180,10 +180,10 @@ def step_pacote(a, ref):
     shutil.rmtree(out, ignore_errors=True)
     sd = out / 'switch/gow3'
     sd.mkdir(parents=True)
-    shutil.copy2(ROOT / ('switch/GowIIINx2.nro' if a.switch2 else 'switch/gow3_switch.nro'), sd)
+    shutil.copy2(ROOT / ('switch/GowIIINx2.nro' if a.switch2 else 'switch/gow3_switch.nro'), sd.parent if a.switch2 else sd)
     shutil.copy2(ROOT / 'out/boot-linked.bin', sd)
     if a.switch2:
-        shutil.copy2(ROOT / 'out/game.nro', sd)
+        shutil.copy2(ROOT / 'out/game.nro', sd / 'game.bin')
     if a.receitas:
         shutil.copy2(a.receitas, sd / 'recipes-hash2-aes.bin')
     texts = readme_texts(a.receitas is not None)
@@ -310,7 +310,7 @@ def step_jogo(a, ref):
     if not a.dump:  # --de nro and the like, over a build already made
         print('    pulado (sem a pasta da dump)')
         return
-    dest = (a.jogo_em or ROOT / 'out/jogo_sd') / 'switch/gow3/game' / TITLE
+    dest = (a.jogo_em or ROOT / 'out/jogo_sd') / ('gow3-game' if a.switch2 else 'switch/gow3/game') / TITLE
     files = {}
     for root in [a.dump] + ([a.atualizacao] if a.atualizacao else []):  # the update over the base
         for p in root.rglob('*'):

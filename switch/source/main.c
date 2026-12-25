@@ -1,6 +1,7 @@
 #include <switch.h>
 #include "four_core.h"
 #include "../include/game_file.h"
+#include "../include/game_folder.h"
 #include "../include/lazy_mem.h"
 #include "../include/gow3_settings.h"
 #include <stdio.h>
@@ -576,7 +577,11 @@ int main(int argc, char* argv[]) {
 
     const char *found_path = NULL;
     size_t eboot_sz = 0;
-    for (int i = 0; candidates[i] != NULL; i++) {
+#ifdef GOW3_SW2
+    static char game_folder[512];
+    if (gow3_find_game("sdmc:", game_folder, sizeof(game_folder))) found_path = game_folder;
+#endif
+    for (int i = 0; !found_path && candidates[i] != NULL; i++) {
         if (check_file(candidates[i], "eboot.bin", &eboot_sz)) {
             found_path = candidates[i];
             break;
@@ -657,13 +662,22 @@ int main(int argc, char* argv[]) {
     BOOT_MARK("start screen");
     const char *problem = NULL, *game_problem = NULL; /* game_problem: the game file (Switch 2) */
     if (!found_path)
+#ifdef GOW3_SW2
+        problem = L("Copie o seu jogo (a pasta CUSA) para gow3-game no cartão.", "Copy your game (the CUSA folder) into gow3-game on the card.",
+                    "Copia tu juego (la carpeta CUSA) en gow3-game en la tarjeta.");
+#else
         problem = L("Os arquivos do jogo não estão em switch/gow3/game no cartão.", "The game's files are not in switch/gow3/game on the card.",
                     "Los archivos del juego no están en switch/gow3/game en la tarjeta.");
+#endif
     else if (!has_boot_linked)
         problem = L("Falta boot-linked.bin em switch/gow3. Ele é gerado no PC, a partir do seu jogo.", "boot-linked.bin is missing from switch/gow3. The PC build makes it from your game.",
                     "Falta boot-linked.bin en switch/gow3. Se genera en el PC, a partir de tu juego.");
 #ifdef GOW3_SW2
-    else problem = game_problem = gow3_game_file_load("sdmc:/switch/gow3/game.nro");
+    else { /* as game.bin the Homebrew Menu does not show it as a program of its own */
+        const char *game_file = "sdmc:/switch/gow3/game.bin";
+        struct stat game_st;
+        problem = game_problem = gow3_game_file_load(stat(game_file, &game_st) == 0 ? game_file : "sdmc:/switch/gow3/game.nro");
+    }
 #else
     else if (!is_app)
         problem = L("Pouca memória: abra pelo atalho do Sphaira ou segure R ao abrir um jogo.", "Little memory: open it from the Sphaira shortcut, or hold R while opening a game.",

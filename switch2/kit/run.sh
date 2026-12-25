@@ -38,14 +38,22 @@ build() {
     bash switch2/game_file/build.sh
     gcc -O2 -w -Ithird_party/lz4 -o out/wadz_pack tools/wadz/wadz_pack.c switch/source/wadz.c third_party/lz4/lz4.c third_party/lz4/lz4hc.c -lpthread
     mkdir -p "$SD"
-    cp out/game.nro out/boot-linked.bin /opt/recipes/recipes-hash2-aes.bin "$SD/"
-    say "Done. Your game file is in switch2/kit/out/sd"
+    cp out/game.nro "$SD/game.bin"; cp out/boot-linked.bin /opt/recipes/recipes-hash2-aes.bin "$SD/"
+    program
+    mkdir -p /result/sd/gow3-game
+    printf 'Copy your game folder here as it is, with its own name (CUSA01623 or CUSA01715): about 50 GB.\r\nThe folder with the update is not needed on the console.\r\n' > "/result/sd/gow3-game/PUT YOUR GAME FOLDER HERE.txt"
+    say "Done. switch2/kit/out/sd has what goes to the root of the SD card"
+}
+
+program() { # the port itself, from the release: beside the folder, not in it
+    rm -f "$SD/GowIIINx2.nro"
+    cp /src/switch2/kit/GowIIINx2.nro "$SD/../" 2>/dev/null || cp /src/GowIIINx2.nro "$SD/../" 2>/dev/null || [ -f "$SD/../GowIIINx2.nro" ] ||
+        echo "    note: GowIIINx2.nro is not in switch2/kit. Take it from the release and copy it to /switch yourself."
 }
 
 send() {
-    [ -f "$SD/game.nro" ] || { echo "Nothing made yet: run step 1 first."; exit 1; }
-    cp /src/switch2/kit/GowIIINx2.nro "$SD/" 2>/dev/null || cp /src/GowIIINx2.nro "$SD/" 2>/dev/null || [ -f "$SD/GowIIINx2.nro" ] ||
-        echo "    note: GowIIINx2.nro is not in switch2/kit, so it is not sent. Copy it to /switch/gow3 yourself."
+    [ -f "$SD/game.bin" ] || { echo "Nothing made yet: run step 1 first."; exit 1; }
+    program
     python3 switch2/kit/console.py send "$1" /result $([ -d /game ] && echo /game) $([ -d /update ] && echo /update)
 }
 

@@ -3,12 +3,12 @@ Based on OlympusPort by KaueSantosOFC (GPL). Not affiliated with Sony or Santa M
 
 SD CARD
   1. Copy the "switch" folder from here to the root of the SD card.
-  2. The game (about 24 GB): copy the "switch" folder from out/jogo_sd to the root of the SD card too.
+  2. The game (about 24 GB): copy the "gow3-game" folder from out/jogo_sd to the root of the SD card too.
   You should end up with:
-     /switch/gow3/GowIIINx2.nro
-     /switch/gow3/game.nro
+     /switch/GowIIINx2.nro
+     /switch/gow3/game.bin
      /switch/gow3/boot-linked.bin
-     /switch/gow3/game/CUSA01623/eboot.bin   (with EXEC, sce_module, sce_sys and the language folders beside it)
+     /gow3-game/CUSA01623/eboot.bin   (with EXEC, sce_module, sce_sys and the language folders beside it)
 
 RUN
   Hold R while starting an installed game, so the Homebrew Menu opens with the game's full memory. Pick

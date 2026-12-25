@@ -1,6 +1,6 @@
 /* The build's number: the start screen, the crash report, the safe-start record (x64ctx.c) and the log */
 #pragma once
-#define GOW3_BUILD 16
+#define GOW3_BUILD 17
 #define GOW3_BUILD_TEXT_(n) #n
 #define GOW3_BUILD_TEXT(n) GOW3_BUILD_TEXT_(n)
 #ifdef GOW3_SW2

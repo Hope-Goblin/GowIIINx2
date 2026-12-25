@@ -55,7 +55,7 @@ and decrypted first).
 | A disc image (`.iso`) | ❌ No | The PS4 game is not used in that form |
 
 On the SD card the same folder works in two ways: **as it is** (about 50 GB), or **compressed** by step 2 (about 24 GB). Either way it
-has to end up as `switch/gow3/game/eboot.bin` or `switch/gow3/game/CUSA01623/eboot.bin`.
+goes into the folder `gow3-game` at the root of the card, with the name it has: `gow3-game/CUSA01715/eboot.bin`, for example.
 
 Your copy should be a folder like this one:
 
@@ -112,6 +112,18 @@ it goes on from where it stopped.
 
 ✅ *Done when it says* `On the console: close OunceShell...`
 
+**Rather use a card reader?** Copy what is inside `switch2\kit\out\sd` to the root of the SD card, and your game folder, as it is, into
+`gow3-game` there. The card should then look like this:
+
+```
+SD card
+├── switch
+│   ├── GowIIINx2.nro
+│   └── gow3/              game.bin, boot-linked.bin and the rest that step 1 made
+└── gow3-game
+    └── CUSA01715/         your game folder (or CUSA01623), about 50 GB
+```
+
 ### Step 3: open it and make the shaders
 
 1. Close OunceShell.
@@ -135,12 +147,12 @@ Choose **Play**. That's it. Enjoy!
 
 You make your game file only once. To install again, on this card or a new one, no PC tools are needed, only copying:
 
-1. Copy `GowIIINx2.nro`, `game.nro`, `boot-linked.bin` and, if you have them, the shader files (`tcache_aot.*`, `dksh_pack.*`,
-   `recipes-hash2-aes.bin`, `modules.zst`) into `switch/gow3` on the card. Keep them somewhere safe for this.
-2. Copy your **game folder** as it is (about 50 GB) into `switch/gow3`, and rename it on the card to **`game`**, so that you get
-   `switch/gow3/game/eboot.bin`. The name matters: a folder called `CUSA01715` is not found. `switch/gow3/game/CUSA01623/` works too,
-   whichever edition you have.
-3. If your update 01.02 is in a folder of its own, copy what is inside it over the `game` folder.
+1. Copy `GowIIINx2.nro` into `switch`, and `game.bin`, `boot-linked.bin` and, if you have them, the shader files (`tcache_aot.*`,
+   `dksh_pack.*`, `recipes-hash2-aes.bin`, `modules.zst`) into `switch/gow3`. Keep them somewhere safe for this.
+2. Copy your **game folder** as it is (about 50 GB) into `gow3-game` at the root of the card. Its name does not matter. If your update
+   is in a folder of its own, leave it on the PC: step 1 has already put it in your game file.
+
+Builds before 17 used `switch/gow3/game`. A game that is there still works.
 
 `2-send-to-switch.bat` compresses the big files to save space (about 24 GB in all). The game reads both kinds, so plain copies
 work just as well. Your saved games are in the `savedata` folder inside `switch/gow3`: copy it before you wipe a card.
@@ -172,7 +184,7 @@ it, checks it, and puts it in place. Your game, shaders and saves stay as they a
 `GowIIINx2.nro.old`.
 
 > ⚠️ This takes your console online. Consoles with homebrew can be banned from Nintendo's online services. If you keep yours
-> offline, download the new `GowIIINx2.nro` on a PC and copy it to `/switch/gow3/` instead.
+> offline, download the new `GowIIINx2.nro` on a PC and copy it over the old one in `/switch/` instead.
 
 Once in a while a new version may need step 1 again. It tells you before it updates.
 
@@ -185,17 +197,17 @@ Once in a while a new version may need step 1 again. It tells you before it upda
 | `PROBLEM` next to a line about your copy | That line says what is missing. Compare it with [the editions that work](#which-version-of-the-game) |
 | The PC runs out of memory in step 1 | In a Command Prompt, type `set JOBS=1`, then run `1-make-game-file.bat` from there |
 | `The console did not answer` | Check the address in `console-ip.txt`, that the FTP server is open, and that both are on the same Wi-Fi |
-| `The game's files are not in switch/gow3/game` | The folder has the wrong name, or is one level too deep. It has to be `switch/gow3/game/eboot.bin` |
-| `game.nro is missing` | Do steps 1 and 2 again: that is your game file |
-| `kaiHEN did not load game.nro` | Update kaiHEN |
+| `Copy your game (the CUSA folder) into gow3-game` | It is not on the card yet, or it is an update without the game. There has to be `gow3-game/CUSA01715/eboot.bin`, with the folder `EXEC` beside it |
+| `game.bin is missing` | Do steps 1 and 2 again: that is your game file |
+| `kaiHEN did not load game.bin` | Update kaiHEN |
 | The game closes or crashes | Open OunceShell's FTP server and run **`get-logs.bat`**. The logs go to `switch2\kit\out\logs` |
 
 Still stuck? [Open an issue](https://github.com/Hope-Goblin/GowIIINx2/issues) and tell us which step you were on, with the last
-lines of the window or the logs. Please never attach `game.nro`, `boot-linked.bin` or any game file.
+lines of the window or the logs. Please never attach `game.bin`, `boot-linked.bin` or any game file.
 
 ## Questions
 
-**Why do I have to make a file? Can't you share it?** `game.nro` is the game's own code, which isn't ours to give away.
+**Why do I have to make a file? Can't you share it?** `game.bin` is the game's own code, which isn't ours to give away.
 `GowIIINx2.nro` is entirely ours, so that one you can download.
 
 **Where do I get the game?** From your own copy. We can't help with finding or extracting it.

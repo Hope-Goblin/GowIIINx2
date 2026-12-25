@@ -15,7 +15,7 @@ set "PATCH=%~2"
 if "%PATCH%"=="" if exist "%GAME%-patch\eboot.bin" set "PATCH=%GAME%-patch"
 if not "%PATCH%"=="" set UPD=-v "%PATCH%:/update:ro"
 if not "%PATCH%"=="" echo Update folder: %PATCH%
-if not exist "out\sd\switch\gow3\game.nro" (echo Run 1-make-game-file.bat first. & goto fail)
+if not exist "out\sd\switch\gow3\game.bin" (echo Run 1-make-game-file.bat first. & goto fail)
 set /p IP=<console-ip.txt
 echo Sending to %IP%. Open the FTP server of OunceShell and keep the console awake.
 docker build -q -t gowiiinx2-game "%SRC%\switch2\game_file" >nul || goto fail

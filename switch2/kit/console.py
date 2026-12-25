@@ -170,7 +170,7 @@ def send(where, result, dump, update):
                     files[rel] = p
         for rel, p in sorted(files.items()):
             (wads if pacote.is_wad(rel) and pacote.wadz_plain_size(p) is None else plain).append(
-                (p, f'{SD}/game/{pacote.TITLE}/{rel}'))
+                (p, f'/gow3-game/{pacote.TITLE}/{rel}'))
     before = len(plain) + len(wads)
     plain, wads = ([x for x in part if not s.fresh(*x)] for part in (plain, wads))
     size = sum(p.stat().st_size for p, _ in plain) + sum(p.stat().st_size for p, _ in wads) * 2 // 3

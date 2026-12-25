@@ -78,7 +78,7 @@ static const char *trouble(int rc) {
 int gow3_update(const char *self) {
     char path[512], fresh[520], old[520], text[640];
     const size_t n = self ? strlen(self) : 0;
-    snprintf(path, sizeof(path), "%s", n > 4 && n < sizeof(path) && !strncmp(self, "sdmc:/", 6) && !strcasecmp(self + n - 4, ".nro") ? self : "sdmc:/switch/gow3/GowIIINx2.nro");
+    snprintf(path, sizeof(path), "%s", n > 4 && n < sizeof(path) && !strncmp(self, "sdmc:/", 6) && !strcasecmp(self + n - 4, ".nro") ? self : "sdmc:/switch/GowIIINx2.nro");
     snprintf(fresh, sizeof(fresh), "%s.new", path);
     snprintf(old, sizeof(old), "%s.old", path);
     if (!(ui_start_message(title(), L("Procurar uma nova versão no GitHub?\n\nO console vai se conectar à internet. Um console com homebrew pode ser banido dos "
@@ -117,9 +117,9 @@ int gow3_update(const char *self) {
     snprintf(text, sizeof(text), L("Há uma nova versão: %s (build %s, %.0f MB). A sua é a build %d.%s", "There is a new version: %s (build %s, %.0f MB). Yours is build %d.%s",
                                    "Hay una nueva versión: %s (build %s, %.0f MB). La tuya es la build %d.%s"),
              version, build, strtod(size, NULL) / 1e6, GOW3_BUILD,
-             atoi(abi) == GOW3_GAME_ABI ? "" : L("\n\nEla precisa de um game.nro novo: depois de atualizar, o jogo só abre quando você o fizer de novo no PC.",
-                                                 "\n\nIt needs a new game.nro: after updating, the game only opens once you make that file again on the PC.",
-                                                 "\n\nNecesita un game.nro nuevo: después de actualizar, el juego solo abre cuando lo hagas de nuevo en el PC."));
+             atoi(abi) == GOW3_GAME_ABI ? "" : L("\n\nEla precisa de um game.bin novo: depois de atualizar, o jogo só abre quando você o fizer de novo no PC.",
+                                                 "\n\nIt needs a new game.bin: after updating, the game only opens once you make that file again on the PC.",
+                                                 "\n\nNecesita un game.bin nuevo: después de actualizar, el juego solo abre cuando lo hagas de nuevo en el PC."));
     if (!(ui_start_message(title(), text, 0, "A", L("Atualizar      B  Voltar", "Update      B  Back", "Actualizar      B  Volver"), HidNpadButton_A | HidNpadButton_B | HidNpadButton_Plus, 0) & HidNpadButton_A)) goto end;
 
     Program p = {.f = fopen(fresh, "wb"), .want = strtoull(size, NULL, 10)};

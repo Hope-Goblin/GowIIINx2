@@ -27,12 +27,12 @@ static uint64_t find_import(const char *name) {
 const char *gow3_game_file_load(const char *path) {
     static char text[512];
     const uint64_t t0 = armGetSystemTick();
-    const char *again = L("O arquivo do jogo (game.nro) não serve para esta versão. Faça-o de novo no PC.",
-                          "The game file (game.nro) does not go with this version. Make it again on the PC.",
-                          "El archivo del juego (game.nro) no sirve para esta versión. Hazlo de nuevo en el PC.");
+    const char *again = L("O arquivo do jogo (game.bin) não serve para esta versão. Faça-o de novo no PC.",
+                          "The game file (game.bin) does not go with this version. Make it again on the PC.",
+                          "El archivo del juego (game.bin) no sirve para esta versión. Hazlo de nuevo en el PC.");
     FILE *f = fopen(path, "rb");
-    if (!f) return L("Falta game.nro em switch/gow3. Ele é gerado no PC, a partir do seu jogo.", "game.nro is missing from switch/gow3. It is made on the PC, from your game.",
-                     "Falta game.nro en switch/gow3. Se genera en el PC, a partir de tu juego.");
+    if (!f) return L("Falta game.bin em switch/gow3. Ele é gerado no PC, a partir do seu jogo.", "game.bin is missing from switch/gow3. It is made on the PC, from your game.",
+                     "Falta game.bin en switch/gow3. Se genera en el PC, a partir de tu juego.");
     uint8_t head[sizeof(NroStart) + sizeof(NroHeader)];
     NroHeader h;
     uint8_t *memory = NULL;
@@ -56,9 +56,9 @@ const char *gow3_game_file_load(const char *path) {
     if (R_SUCCEEDED(rc)) rc = ldrRoLoadNro(&base, (uint64_t)(uintptr_t)memory, h.size, (uint64_t)(uintptr_t)memory + h.size, h.bss_size);
     if (R_FAILED(rc)) {
         free(memory);
-        snprintf(text, sizeof(text), L("O kaiHEN não carregou game.nro (0x%x). Atualize o kaiHEN: é preciso a versão de 27/11/2026 ou mais nova.",
-                                       "kaiHEN did not load game.nro (0x%x). Update kaiHEN: the version of November 27, 2026 or newer is needed.",
-                                       "kaiHEN no cargó game.nro (0x%x). Actualiza kaiHEN: hace falta la versión del 27/11/2026 o más nueva."), rc);
+        snprintf(text, sizeof(text), L("O kaiHEN não carregou game.bin (0x%x). Atualize o kaiHEN: é preciso a versão de 27/11/2026 ou mais nova.",
+                                       "kaiHEN did not load game.bin (0x%x). Update kaiHEN: the version of November 27, 2026 or newer is needed.",
+                                       "kaiHEN no cargó game.bin (0x%x). Actualiza kaiHEN: hace falta la versión del 27/11/2026 o más nueva."), rc);
         if (g_gow3_log_file) fprintf(g_gow3_log_file, "[JOGO] ldrRoLoadNro: 0x%x\n", rc);
         return text;
     }
