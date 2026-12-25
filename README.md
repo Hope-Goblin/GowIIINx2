@@ -1,7 +1,7 @@
 # GowIIINx2
 
 **Play your own copy of God of War III Remastered (PS4) natively on a Nintendo Switch 2.**
-A free, open-source port by [HopeGobling](https://github.com/hopegoblin-cr).
+A free, open-source port by [Hope Goblin](https://github.com/Hope-Goblin).
 
 ![The GowIIINx2 start screen](docs/start-screen.jpg)
 
@@ -44,6 +44,19 @@ With update 01.02, the US and European editions contain exactly the same program
 **These won't work:** the PS3 game, the base game without update 01.02, and `.pkg` files or encrypted copies (they must be extracted
 and decrypted first).
 
+### In which form?
+
+| You have | Accepted | What to do with it |
+|---|---|---|
+| **The unpacked, decrypted game folder**, with update 01.02 already in it | ✅ **Yes** | Use the folder as it is |
+| **The unpacked game folder, and the update in a folder of its own** | ✅ **Yes** | Keep both side by side, such as `CUSA01715` and `CUSA01715-patch` |
+| The game without update 01.02 | ❌ No | Get the update too |
+| `.pkg` files, or an encrypted copy (`eboot.bin` cannot be read) | ❌ No | They have to be unpacked and decrypted first. We can't help with that |
+| A disc image (`.iso`) | ❌ No | The PS4 game is not used in that form |
+
+On the SD card the same folder works in two ways: **as it is** (about 50 GB), or **compressed** by step 2 (about 24 GB). Either way it
+has to end up as `switch/gow3/game/eboot.bin` or `switch/gow3/game/CUSA01623/eboot.bin`.
+
 Your copy should be a folder like this one:
 
 ```
@@ -66,8 +79,9 @@ The update can already be applied (one folder), or be in a folder of its own bes
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), open it, and wait until it says **Engine running**.
 2. Download this project: the green **Code** button at the top of this page, then **Download ZIP**. Extract it to a short path, such
    as `C:\GowIIINx2`.
-3. Download **`GowIIINx2.nro`** from the [latest release](https://github.com/hopegoblin-cr/GowIIINx2/releases/latest), and put it in
-   the folder **`switch2\kit`** of what you extracted.
+3. Download **`GowIIINx2.nro`** from the [latest release](https://github.com/Hope-Goblin/GowIIINx2/releases/latest), and put it in
+   the folder **`switch2\kit`** of what you extracted. *No release there yet? Then build it yourself, with your game:
+   [switch2/README.md](switch2/README.md) has the two commands. They make the whole package, so you can skip step 1.*
 4. Open that folder, `switch2\kit`. Everything you need to click is there.
 
 *On Linux or macOS? The steps are the same, with [one script](#linux-and-macos) in place of the `.bat` files.*
@@ -176,7 +190,7 @@ Once in a while a new version may need step 1 again. It tells you before it upda
 | `kaiHEN did not load game.nro` | Update kaiHEN |
 | The game closes or crashes | Open OunceShell's FTP server and run **`get-logs.bat`**. The logs go to `switch2\kit\out\logs` |
 
-Still stuck? [Open an issue](https://github.com/hopegoblin-cr/GowIIINx2/issues) and tell us which step you were on, with the last
+Still stuck? [Open an issue](https://github.com/Hope-Goblin/GowIIINx2/issues) and tell us which step you were on, with the last
 lines of the window or the logs. Please never attach `game.nro`, `boot-linked.bin` or any game file.
 
 ## Questions

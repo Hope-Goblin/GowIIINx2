@@ -53,7 +53,7 @@ APP_AUTHOR	:=	devkakau
 APP_VERSION	:=	0.1.6-alpha
 ifeq ($(GOW3_SW2),1)
 APP_TITLE	:=	GowIIINx2
-APP_AUTHOR	:=	HopeGobling
+APP_AUTHOR	:=	HopeGoblin
 APP_VERSION	:=	0.16
 endif
 APP_TITLEID	:=	0100623001020000

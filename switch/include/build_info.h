@@ -5,7 +5,7 @@
 #define GOW3_BUILD_TEXT(n) GOW3_BUILD_TEXT_(n)
 #ifdef GOW3_SW2
 #define GOW3_PORT_NAME "GowIIINx2"
-#define GOW3_PORT_AUTHOR "by HopeGobling"
+#define GOW3_PORT_AUTHOR "by HopeGoblin"
 #else
 #define GOW3_PORT_NAME "OlympusPort"
 #define GOW3_PORT_AUTHOR "by devkakau"

@@ -17,7 +17,7 @@
 #include "../include/https.h"
 #include "../include/ui_start.h"
 #define L(pt, en, es) gow3_tr(pt, en, es)
-#define RELEASE "https://github.com/hopegoblin-cr/GowIIINx2/releases/latest/download/"
+#define RELEASE "https://github.com/Hope-Goblin/GowIIINx2/releases/latest/download/"
 extern const char gow3_cacert[], gow3_cacert_end[];
 extern FILE *g_gow3_log_file;
 

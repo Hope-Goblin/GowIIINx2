@@ -1,6 +1,6 @@
-GowIIINx2 BY HopeGobling - PC kit
+GowIIINx2 BY Hope Goblin - PC kit
 
-The full guide, with help, is the README at the top of this project: https://github.com/hopegoblin-cr/GowIIINx2
+The full guide, with help, is the README at the top of this project: https://github.com/Hope-Goblin/GowIIINx2
 
 YOU NEED
   God of War III Remastered for PS4, CUSA01623 (US) or CUSA01715 (Europe), with update 01.02, decrypted.

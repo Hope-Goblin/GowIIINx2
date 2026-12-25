@@ -1,6 +1,6 @@
 # Credits and third-party licenses
 
-**GowIIINx2** (HopeGobling) is a Switch 2 port built on **[OlympusPort](https://github.com/KaueSantosOFC/OlympusPort)** by
+**GowIIINx2** (HopeGoblin) is a Switch 2 port built on **[OlympusPort](https://github.com/KaueSantosOFC/OlympusPort)** by
 KaueSantosOFC (devkakau), commit e172f79, GNU GPL v2 or later, with its history of changes kept in the sources. The Switch 2 layer
 takes from [blur-nx](https://github.com/brendongl/blur-nx) (brendongl), [murasama](https://github.com/RAM-1EL/murasama) (RAM-1EL)
 and bloodborne-ounce (cpypwn), GPL-3.0, so the combined work is under GPL-3.0. libounce, drako3d and uam2 are by

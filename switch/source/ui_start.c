@@ -148,8 +148,8 @@ static void paint_main(UiCanvas *c, const UiStartInfo *in) {
     ui_text_metal(c, UI_TITLE, 104, LEFT - 4, 262, UI_RGB(252, 230, 178), UI_RGB(160, 104, 46), "GOD OF WAR III");
     ui_diamond(c, LEFT + 6, 314, 7, UI_BLOOD, 255);
     ui_rect(c, LEFT + 20, 314, 620, 1, UI_BRONZE, 220);
-    ui_text(c, UI_BODY, 32, LEFT, 362, UI_MUTED, L("GowIIINx2, por HopeGobling  \xc2\xb7  Nintendo Switch 2", "GowIIINx2, by HopeGobling  \xc2\xb7  Nintendo Switch 2",
-                                                   "GowIIINx2, por HopeGobling  \xc2\xb7  Nintendo Switch 2"), SCREEN_W);
+    ui_text(c, UI_BODY, 32, LEFT, 362, UI_MUTED, L("GowIIINx2, por HopeGoblin  \xc2\xb7  Nintendo Switch 2", "GowIIINx2, by HopeGoblin  \xc2\xb7  Nintendo Switch 2",
+                                                   "GowIIINx2, por HopeGoblin  \xc2\xb7  Nintendo Switch 2"), SCREEN_W);
     const char *const name[M_COUNT] = {L("Jogar", "Play", "Jugar"), L("Opções", "Options", "Opciones"), "Shaders",
 #ifdef GOW3_SW2
                                      L("Atualizar", "Update", "Actualizar"),
