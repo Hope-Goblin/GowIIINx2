@@ -117,6 +117,20 @@ Choose **Play**. That's it. Enjoy!
 > 🛑 **Never start a Switch 1 version of this port on a Switch 2** (`gow3_switch.nro`). It can leave the console on a black screen
 > until you force it off. Don't keep it on the same SD card.
 
+### A clean SD card later
+
+You make your game file only once. To install again, on this card or a new one, no PC tools are needed, only copying:
+
+1. Copy `GowIIINx2.nro`, `game.nro`, `boot-linked.bin` and, if you have them, the shader files (`tcache_aot.*`, `dksh_pack.*`,
+   `recipes-hash2-aes.bin`, `modules.zst`) into `switch/gow3` on the card. Keep them somewhere safe for this.
+2. Copy your **game folder** as it is (about 50 GB) into `switch/gow3`, and rename it on the card to **`game`**, so that you get
+   `switch/gow3/game/eboot.bin`. The name matters: a folder called `CUSA01715` is not found. `switch/gow3/game/CUSA01623/` works too,
+   whichever edition you have.
+3. If your update 01.02 is in a folder of its own, copy what is inside it over the `game` folder.
+
+`2-send-to-switch.bat` compresses the big files to save space (about 24 GB in all). The game reads both kinds, so plain copies
+work just as well. Your saved games are in the `savedata` folder inside `switch/gow3`: copy it before you wipe a card.
+
 ### Linux and macOS
 
 ```sh
@@ -157,6 +171,7 @@ Once in a while a new version may need step 1 again. It tells you before it upda
 | `PROBLEM` next to a line about your copy | That line says what is missing. Compare it with [the editions that work](#which-version-of-the-game) |
 | The PC runs out of memory in step 1 | In a Command Prompt, type `set JOBS=1`, then run `1-make-game-file.bat` from there |
 | `The console did not answer` | Check the address in `console-ip.txt`, that the FTP server is open, and that both are on the same Wi-Fi |
+| `The game's files are not in switch/gow3/game` | The folder has the wrong name, or is one level too deep. It has to be `switch/gow3/game/eboot.bin` |
 | `game.nro is missing` | Do steps 1 and 2 again: that is your game file |
 | `kaiHEN did not load game.nro` | Update kaiHEN |
 | The game closes or crashes | Open OunceShell's FTP server and run **`get-logs.bat`**. The logs go to `switch2\kit\out\logs` |
