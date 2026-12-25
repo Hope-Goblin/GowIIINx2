@@ -15,7 +15,7 @@ The game runs directly from the card. Keep the CUSA folder there. The new SD lay
 
 ![The GowIIINx2 start screen](docs/start-screen.jpg)
 
-**Jump to:** [What you need](#what-you-need) · [Which game version](#which-version-of-the-game) · [Step by step](#step-by-step) ·
+**Jump to:** [What you need](#what-you-need) · [Which game version](#which-version-of-the-game) · [Preparing the files yourself](#preparing-the-game-files-yourself) · [Step by step](#step-by-step) ·
 [Playing](#playing) · [Updating](#updating) · [Something went wrong?](#something-went-wrong) · [Questions](#questions)
 
 ---
@@ -47,6 +47,46 @@ If your copy already has the update applied, keep it intact. If your update is i
 `CUSA01715-patch`, leave that folder on the PC. The SD package already supplies the runtime for 01.02.
 
 The PS3 version, disc images, encrypted copies and unopened `.pkg` files won't work.
+
+## Preparing the game files yourself
+
+**The port has no unpacking step.** The PS4 version has no ISO to extract on the console: the game is read straight from
+the unpacked folder you put in `/gow3-game/`. You prepare that folder on your PC, once.
+
+1. Start from an unpacked, decrypted copy of your own game. Making that copy happens outside this project, and nothing here
+   can open a `.pkg` or decrypt files.
+2. Check that these are directly inside the CUSA folder:
+
+   ```
+   CUSA01623/            (or CUSA01715)
+   ├── eboot.bin
+   ├── EXEC/
+   │   └── WAD/          (about 410 .WAD files)
+   ├── sce_module/       (with libc.prx and libSceFios2.prx)
+   ├── sce_sys/          (with param.sfo)
+   └── the language folders
+   ```
+
+3. Copy the folder to `/gow3-game/` on the SD card.
+
+> [!IMPORTANT]
+> Don't delete the CUSA folder from the SD card after installing. It isn't a leftover installer: the game reads it the
+> whole time you play. The copy on your PC isn't used by the console, so whether to keep it as a backup is up to you.
+
+### Optional: compress the files to save space
+
+The large `.WAD` files can be compressed on the PC. The port reads them as they are, so you don't unpack them again.
+This takes the game from about 50 GB to about 25 GB and leaves out the bonus videos. The network transfer under
+[For developers](#for-developers) does it as it sends. To do it by hand and use a card reader, run this from the root of the
+source on Linux or WSL, with Python 3 and GCC installed:
+
+```sh
+python3 scripts/pacote.py /path/to/CUSA01623 --switch2 --de jogo --ate jogo
+```
+
+If your update is in a separate folder, add `--atualizacao /path/to/update`. Your original folder isn't changed. Copy the
+`gow3-game` folder from `out/jogo_sd` to the root of the SD card. It replaces the uncompressed folder, so keep only one of
+them on the card. To keep the bonus videos, add `--com-bonus`.
 
 ## Step by step
 
@@ -116,6 +156,7 @@ launcher and keeps the previous copy as `GowIIINx2.nro.old`. If the update needs
 | `game.bin is missing` | Extract the full SD ZIP again. Confirm that `/switch/gow3/game.bin` exists. |
 | `kaiHEN did not load game.bin` | Check that kaiHEN is from November 27, 2026 or later. |
 | Missing shaders | Choose **Shaders** and press **Y**. |
+| **Shaders** says `from another version`, or objects are missing or flicker | The shader set may not match the program, and then the game doesn't use it. Choose **Shaders** and press **Y** to make it again. |
 | The game closes or crashes | For diagnostics, the optional source kit includes `switch2/kit/get-logs.bat`. With OunceShell's FTP server running, it retrieves logs to `switch2/kit/out/logs`. |
 
 Still stuck? [Open an issue](https://github.com/Hope-Goblin/GowIIINx2/issues) with the error and the last few lines of

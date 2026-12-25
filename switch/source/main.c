@@ -684,11 +684,16 @@ int main(int argc, char* argv[]) {
                     "Poca memoria: ábrelo desde el acceso de Sphaira o mantén R al abrir un juego.");
 #endif
     size_t unused = 0;
+    extern int gow3_dk_shader_set_matches(void); /* gow3_render_dk.cpp */
+    const bool shader_set = check_file("sdmc:/switch/gow3", "tcache_aot.bin", &unused) && check_file("sdmc:/switch/gow3", "tcache_aot.idx", &unused) &&
+                            check_file("sdmc:/switch/gow3", "dksh_pack.bin", &unused) && check_file("sdmc:/switch/gow3", "dksh_pack.idx", &unused);
+    const bool shader_set_ours = shader_set && gow3_dk_shader_set_matches();
+    if (shader_set && !shader_set_ours && log_f) fprintf(log_f, "[SHADERS] the set on the card is from another version of the port: make it again (Shaders, Y)\n");
     UiStartInfo info = {
         .can_play = found_path && has_boot_linked && !game_problem,
         .problem = problem,
-        .shaders_ready = check_file("sdmc:/switch/gow3", "tcache_aot.bin", &unused) && check_file("sdmc:/switch/gow3", "tcache_aot.idx", &unused) &&
-                         check_file("sdmc:/switch/gow3", "dksh_pack.bin", &unused) && check_file("sdmc:/switch/gow3", "dksh_pack.idx", &unused),
+        .shaders_ready = shader_set_ours,
+        .shaders_other = shader_set && !shader_set_ours,
         .can_compile = check_file(RECIPES_PATH, "", &unused),
         .build = GOW3_PORT_NAME "  \xc2\xb7  " GOW3_BUILD_NAME,
     };

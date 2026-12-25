@@ -5,7 +5,8 @@
 typedef struct {
     int can_play;         /* the game's image is on the card */
     const char *problem;  /* why not, or something to know; NULL: nothing */
-    int shaders_ready;    /* the pre-compiled set is there */
+    int shaders_ready;    /* the pre-compiled set is there, and is this version's */
+    int shaders_other;    /* it is there, but another version's: the game will not use it */
     int can_compile;      /* the recipes for compiling on the console are there */
     const char *build;    /* shown in the corner */
 } UiStartInfo;
