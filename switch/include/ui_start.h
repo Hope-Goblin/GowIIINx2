@@ -15,6 +15,7 @@ enum { UI_START_EXIT, UI_START_PLAY, UI_START_COMPILE, UI_START_UPDATE };
 int ui_start_open(void);  /* takes the screen: 0 when it could not */
 void ui_start_close(int fade);
 int ui_start_run(UiStartInfo *info);
+int ui_start_ask_shaders(const UiStartInfo *info); /* Play without a usable set: UI_START_COMPILE, UI_START_PLAY, or UI_START_EXIT: back */
 /* Update (updater.c, Switch 2). self: this program's own path. 1: replaced, the program ends */
 int gow3_update(const char *self);
 
