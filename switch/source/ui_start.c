@@ -328,3 +328,26 @@ uint64_t ui_start_message(const char *title, const char *text, int bad, const ch
     }
     return 0;
 }
+
+/* Play without a set the game will use: make it first, or play all the same. UI_START_COMPILE, UI_START_PLAY, or
+ * UI_START_EXIT for back to the start screen (and when the program is being closed) */
+int ui_start_ask_shaders(const UiStartInfo *in) {
+    const char *text = in->shaders_other
+        ? L("Os shaders no cartão foram feitos para outra versão do port, e o jogo não os usa. Sem eles, objetos podem faltar ou piscar.\n\n"
+            "Fazê-los agora leva uns 45 minutos, uma vez só, com o console na tomada. Dá para parar e continuar depois.",
+            "The shaders on the card were made for another version of the port, and the game does not use them. Without them, objects may be missing or flicker.\n\n"
+            "Making them now takes about 45 minutes, only once, with the console plugged in. You can stop and go on later.",
+            "Los shaders de la tarjeta se hicieron para otra versión del port, y el juego no los usa. Sin ellos pueden faltar objetos o parpadear.\n\n"
+            "Hacerlos ahora lleva unos 45 minutos, una sola vez, con la consola enchufada. Puedes parar y seguir después.")
+        : L("Os shaders ainda não foram feitos, ou o conjunto está incompleto. Sem eles, objetos podem faltar ou piscar.\n\n"
+            "Fazê-los agora leva uns 45 minutos, uma vez só, com o console na tomada. Dá para parar e continuar depois.",
+            "The shaders have not been made yet, or the set is incomplete. Without them, objects may be missing or flicker.\n\n"
+            "Making them now takes about 45 minutes, only once, with the console plugged in. You can stop and go on later.",
+            "Los shaders aún no se han hecho, o el conjunto está incompleto. Sin ellos pueden faltar objetos o parpadear.\n\n"
+            "Hacerlos ahora lleva unos 45 minutos, una sola vez, con la consola enchufada. Puedes parar y seguir después.");
+    const uint64_t press = ui_start_message(L("Fazer os shaders antes?", "Make the shaders first?", "¿Hacer antes los shaders?"), text, 0, "A",
+                                            L("Fazer agora      Y  Jogar assim mesmo      B  Voltar", "Make them now      Y  Play anyway      B  Back",
+                                              "Hacerlos ahora      Y  Jugar igualmente      B  Volver"),
+                                            HidNpadButton_A | HidNpadButton_Y | HidNpadButton_B, 0);
+    return press & HidNpadButton_A ? UI_START_COMPILE : press & HidNpadButton_Y ? UI_START_PLAY : UI_START_EXIT;
+}

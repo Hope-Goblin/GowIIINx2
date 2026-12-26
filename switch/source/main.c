@@ -699,10 +699,22 @@ int main(int argc, char* argv[]) {
     };
     bool start_engine = !screen && info.can_play;
     if (screen) {
-        int choice = ui_start_run(&info);
+        int choice;
+        for (;;) {
+            choice = ui_start_run(&info);
 #ifdef GOW3_SW2
-        while (choice == UI_START_UPDATE) choice = gow3_update(argc > 0 ? argv[0] : NULL) ? UI_START_EXIT : ui_start_run(&info);
+            if (choice == UI_START_UPDATE) {
+                if (!gow3_update(argc > 0 ? argv[0] : NULL)) continue;
+                choice = UI_START_EXIT;
+            }
 #endif
+            /* the set is missing or another version's, and can be made here: asked before the game opens without it */
+            if (choice == UI_START_PLAY && !info.shaders_ready && info.can_compile) {
+                choice = ui_start_ask_shaders(&info);
+                if (choice == UI_START_EXIT && appletMainLoop()) continue; /* B: the start screen again */
+            }
+            break;
+        }
         start_engine = choice == UI_START_PLAY || (choice == UI_START_COMPILE && precompile_menu(found_path, info.can_play));
     }
 
