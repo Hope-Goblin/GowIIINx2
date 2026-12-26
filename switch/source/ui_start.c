@@ -160,7 +160,8 @@ static void paint_main(UiCanvas *c, const UiStartInfo *in) {
         if (sel) s_bar_to = (float)y;
         const int end = ui_text(c, UI_HEAD, 48, LEFT, y + 55, dead ? UI_DIM : sel ? UI_RGB(255, 240, 210) : UI_MUTED, name[i], SCREEN_W);
         if (i == M_SHADERS) {
-            const char *state = in->shaders_ready ? L("prontos", "ready", "listos") : L("incompletos", "incomplete", "incompletos");
+            const char *state = in->shaders_ready ? L("prontos", "ready", "listos")
+                                : in->shaders_other ? L("de outra versão", "from another version", "de otra versión") : L("incompletos", "incomplete", "incompletos");
             ui_text(c, UI_BODY, 28, end + 24, y + 52, in->shaders_ready ? (sel ? UI_BONE : UI_DIM) : UI_WARN, state, SCREEN_W);
         }
     }
@@ -187,12 +188,24 @@ static void paint_shaders(UiCanvas *c, const UiStartInfo *in) {
     page_title(c, "Shaders");
     int y = 290;
     ui_text(c, UI_HEAD, 40, LEFT, y, in->shaders_ready ? UI_GOLD : UI_WARN,
-            in->shaders_ready ? L("Tudo pronto", "All ready", "Todo listo") : L("O conjunto está incompleto", "The set is incomplete", "El conjunto está incompleto"), SCREEN_W);
+            in->shaders_ready ? L("Tudo pronto", "All ready", "Todo listo")
+            : in->shaders_other ? L("O conjunto é de outra versão", "The set is from another version", "El conjunto es de otra versión") : L("O conjunto está incompleto", "The set is incomplete", "El conjunto está incompleto"), SCREEN_W);
     y = ui_text_wrap(c, UI_BODY, 32, LEFT, y + 62, 1000, 42, UI_BONE,
                      in->shaders_ready
                          ? L("Os shaders do jogo estão compilados para o Switch 2. Não é preciso fazer nada aqui.",
                              "The game's shaders are compiled for the Switch 2. There is nothing to do here.",
                              "Los shaders del juego están compilados para Switch 2. No hay que hacer nada aquí.")
+                     : in->shaders_other && in->can_compile
+                         ? L("Os shaders no cartão foram feitos para outra versão do port, e o jogo não os usa: objetos podem faltar ou piscar. Faça-os de novo aqui.",
+                             "The shaders on the card were made for another version of the port, and the game does not use them: objects may be missing or flicker. Make them again here.",
+                             "Los shaders de la tarjeta se hicieron para otra versión del port, y el juego no los usa: pueden faltar objetos o parpadear. Hazlos de nuevo aquí.")
+                     : in->shaders_other
+                         ? L("Os shaders no cartão foram feitos para outra versão do port, e o jogo não os usa. "
+                             "Falta recipes-hash2-aes.bin em switch/gow3 para fazê-los aqui: copie de novo os arquivos desta versão.",
+                             "The shaders on the card were made for another version of the port, and the game does not use them. "
+                             "To make them here, recipes-hash2-aes.bin is missing from switch/gow3: copy this version's files again.",
+                             "Los shaders de la tarjeta se hicieron para otra versión del port, y el juego no los usa. "
+                             "Para hacerlos aquí falta recipes-hash2-aes.bin en switch/gow3: copia de nuevo los archivos de esta versión.")
                      : in->can_compile
                          ? L("Os shaders são feitos aqui, a partir do seu jogo, uma vez só. Sem eles o jogo abre, mas para um instante a cada efeito novo.",
                              "The shaders are made here, from your own game, only once. Without them the game opens, but stops for a moment at each new effect.",

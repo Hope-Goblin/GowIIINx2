@@ -4043,6 +4043,31 @@ bool g_own_recipes = true;         /* LogOwnRecipe (A179) */
 uint32_t g_own_recipes_written = 0;
 
 /* one cache's index and records (`name`.idx / `name`.bin); the number of programs it adds */
+/* the switches that change the translation, and so the cache's version: read here for the game (gow3_dk_init) and for the
+ * start screen, which asks before the renderer exists */
+void ReadTranslationFlags() {
+    g_ldg = FlagFile("dk_ldg");
+    g_ubo_pick = FlagFile("dk_ubo_pick");
+    g_ps_precise = FlagFile("dk_ps_precise");
+#ifdef GOW3_SW2
+    g_vs_noprecise = FlagFile("dk_vs_noprecise");
+#else
+    g_vs_noprecise = !FlagFile("dk_vs_precise");
+#endif
+    g_vs_invariant = !FlagFile("dk_vs_no_invariant");
+    g_safe_sched = FlagFile("dk_safe_sched") ? 1 : FlagFile("dk_safe_ipa") ? 3 : FlagFile("dk_unsafe_sched") ? 0 : 2;
+}
+
+/* the version in the first bytes of a cache file with this magic; false: not one, or cut short */
+bool AotFileVersion(const char* path, uint32_t want_magic, uint64_t& version) {
+    FILE* f = std::fopen(path, "rb");
+    if (!f) return false;
+    uint32_t magic = 0;
+    const bool ok = std::fread(&magic, 4, 1, f) == 1 && std::fread(&version, 8, 1, f) == 1 && magic == want_magic;
+    std::fclose(f);
+    return ok;
+}
+
 size_t OpenAotFile(int which, const char* name, uint64_t version) {
     const std::string base = std::string("sdmc:/switch/gow3/") + name;
     FILE* f = std::fopen((base + ".idx").c_str(), "rb");
@@ -11204,6 +11229,16 @@ bool MakePlaceholders() {
 
 } // namespace
 
+/* main.c, before the start screen: 1 when the pre-loading cache on the card was made by this program's translator, as
+ * OpenAotFile will ask. A set of another version is left aside there, and every shader is compiled while playing */
+extern "C" int gow3_dk_shader_set_matches(void) {
+    ReadTranslationFlags();
+    const uint64_t mine = TCacheVersion();
+    uint64_t index = 0, records = 0;
+    return AotFileVersion("sdmc:/switch/gow3/tcache_aot.idx", AotIndexMagic, index) && index == mine &&
+           AotFileVersion("sdmc:/switch/gow3/tcache_aot.bin", 0x31415447u, records) && records == mine;
+}
+
 extern "C" int gow3_dk_init(int window_width, int window_height) {
     AmdGpu::no_msaa = true;
     g_window_w = window_width;
@@ -11257,17 +11292,9 @@ extern "C" int gow3_dk_init(int window_width, int window_height) {
     g_log_ingredients = FlagFile("dk_ingredients");
     g_own_recipes = !FlagFile("dk_sem_receitas");
     g_record_all = FlagFile("dk_receitas_todas");
-    g_ldg = FlagFile("dk_ldg");
-    g_ubo_pick = FlagFile("dk_ubo_pick");
     g_gpu_prof = FlagFile("dk_gpu_prof");
     g_auto_stamp_on = FlagFile("dk_quadro_medido");
-    g_ps_precise = FlagFile("dk_ps_precise");
-#ifdef GOW3_SW2
-    g_vs_noprecise = FlagFile("dk_vs_noprecise");
-#else
-    g_vs_noprecise = !FlagFile("dk_vs_precise");
-#endif
-    g_vs_invariant = !FlagFile("dk_vs_no_invariant");
+    ReadTranslationFlags();
     if (!g_vs_invariant) Log("[deko3d] dk_vs_no_invariant: posicao dos VS sem invariant (A298)");
     /* opt-in while it is tested (new translations: the first run compiles the shaders again) */
     g_gow3_wqm = FlagFile("dk_wqm");
@@ -11346,7 +11373,6 @@ extern "C" int gow3_dk_init(int window_width, int window_height) {
     g_skip_ssbo_ps = FlagFile("dk_skip_ssbo_ps");
     g_ps_white = FlagFile("dk_ps_white");
     g_verify_uam = FlagFile("dk_verify_uam");
-    g_safe_sched = FlagFile("dk_safe_sched") ? 1 : FlagFile("dk_safe_ipa") ? 3 : FlagFile("dk_unsafe_sched") ? 0 : 2;
     gow3_uam_set_safe_sched(g_safe_sched);
     gow3_uam_set_ldg(g_ldg ? 1 : 0);
     if (g_safe_sched) Log("[deko3d] agendamento seguro do UAM: nivel " + std::to_string(g_safe_sched));

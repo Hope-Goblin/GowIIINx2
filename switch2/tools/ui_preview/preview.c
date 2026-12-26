@@ -64,6 +64,7 @@ int main(int argc, char **argv) {
     ui_options_press(HidNpadButton_L), ui_options_press(HidNpadButton_L), paint(&in), shot("system");
     s_page = PAGE_SHADERS, paint(&in), shot("shaders");
     in.can_play = 0, in.shaders_ready = 0, in.can_compile = 1, paint(&in), shot("shaders_bad");
+    in.shaders_other = 1, paint(&in), shot("shaders_other"), in.shaders_other = 0;
     s_page = PAGE_MAIN, s_choice = 2, in.problem = "The game's image (boot-linked.bin) is not in switch/gow3. Copy it from the PC build.", paint(&in), shot("main_bad");
     paint_page("Preparing", "Unpacking the shaders. This happens only once and takes up to a minute.", 0, 0.42, "dksh_pack.bin", "", ""), shot("progress");
     paint_page("Not enough memory", "The game needs 4.5 GB free and only 0.4 GB are.\n\nOpen the Homebrew Menu by holding R while starting an installed game.", 1, -1, NULL, "+", "Exit"), shot("error");
