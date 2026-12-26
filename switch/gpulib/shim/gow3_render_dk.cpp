@@ -1717,6 +1717,58 @@ void RemadeTargetsFill() {
     dkCmdBufBarrier(g_cmd, DkBarrier_Full, DkInvalidateFlags_Image);
     g_remade.clear();
 }
+/* A draw's targets at one scale. A change of resolution leaves the targets not drawn in the last frames as they are, so a
+ * scene that comes back (after a video, a menu) could have its colour at one scale and its depth, or another colour, at the
+ * other: the draws then cover only the smaller one's part of the larger, with the larger one's viewport, and the rest of the
+ * screen keeps what was there, until the next change. Those at another scale than the frame's are made again here, the
+ * colour's picture carried over (a depth buffer's is not: 0, the far end). */
+DkImageView TargetView(const Target& t, DkImageFormat format);
+uint32_t g_scales_joined = 0;
+void JoinTargetScales(Target* const* bound, int count) {
+    float first = 0.f;
+    bool differ = false;
+    for (int i = 0; i < count; i++) {
+        if (!bound[i] || !bound[i]->scaled) continue;
+        if (first == 0.f) first = bound[i]->scale;
+        else if (bound[i]->scale != first) differ = true;
+    }
+    const int to = differ ? ScaleLevel(g_scale) : -1;
+    if (to < 0) return;
+    for (int i = 0; i < count; i++) {
+        if (!bound[i] || !bound[i]->scaled || bound[i]->scale == g_scale) continue;
+        Target& t = *bound[i]; /* stays in its place in g_targets: only what it holds changes */
+        const uint64_t address = t.address;
+        if (g_scales_joined++ < 64) {
+            char b[200];
+            std::snprintf(b, sizeof(b), "[deko3d] alvo 0x%llx a %d linhas num draw a %d (frame %llu%s): refeito", (unsigned long long)address,
+                          int(t.scale * 1080.f + 0.5f), int(g_scale * 1080.f + 0.5f), (unsigned long long)g_frame, t.depth ? ", profundidade" : "");
+            Log(b);
+        }
+        Target next;
+        const bool loadstore = g_target_loadstore;
+        g_target_loadstore = t.loadstore;
+        MakeSpare(next, t, g_scale);
+        g_target_loadstore = loadstore;
+        if (!next.mem) continue;
+        if (t.depth) {
+            if (!g_compress) ClearNewTarget({next.image, next.width, next.height, true}); /* a compressed one was cleared when it was made */
+        } else {
+            TargetReadBarrier();
+            const DkImageView from = TargetView(t, DkImageFormat_None), into = TargetView(next, DkImageFormat_None);
+            const DkImageRect a{0, 0, 0, t.width, t.height, 1}, b{0, 0, 0, next.width, next.height, 1};
+            dkCmdBufBlitImage(g_cmd, &from, &a, &into, &b, DkBlitFlag_FilterNearest, 0);
+            dkCmdBufBarrier(g_cmd, DkBarrier_Full, DkInvalidateFlags_Image);
+        }
+        next.swapped = t.swapped;
+        next.used_frame = g_frame;
+        next.address = address;
+        DropTarget(t); /* the memory goes once the GPU is done with it (FreeDeadBlocks) */
+        t = std::move(next);
+        g_rebind_targets = true;
+        g_bind_epoch++;
+    }
+}
+
 #ifdef GOW3_SW2
 /* The Switch 2's dynamic resolution: the menu's lines wherever the GPU makes the chosen frame rate, fewer where it does not.
  * Four levels, the images of each made ahead. Down as soon as the GPU's time leaves no room (some ten frames), to the
@@ -6043,6 +6095,16 @@ void SetStageUbo(int which, uint32_t id, const void* data, uint32_t size) {
 
 /* A copy of a target made now, for draws that sample the target they render to */
 uint32_t TargetCopyDescriptor(uint64_t address, Target& t, const AmdGpu::CompMapping* swizzle, DkImageFormat format) {
+    if (const auto had = g_targets.find(address | (1ull << 62)); had != g_targets.end() && had->second.mem && had->second.scale != t.scale) {
+        /* the copy of before a change of resolution, not used since: at the target's own scale again. Not compressed: the
+         * whole of it is written here, and the clear of a compressed one would bind it in the middle of the draw */
+        const bool compress = g_compress;
+        g_compress = false;
+        DropTarget(had->second);
+        MakeTargetImage(had->second, t.width, t.height, t.format, t.depth);
+        g_compress = compress;
+        had->second.scale = t.scale, had->second.scaled = t.scaled;
+    }
     Target* copy = GetTarget(address | (1ull << 62), uint32_t(t.width / t.scale + 0.5f), uint32_t(t.height / t.scale + 0.5f),
                              t.format, t.depth);
     if (!copy || copy->width != t.width || copy->height != t.height) return 0;
@@ -9307,6 +9369,10 @@ extern "C" void gow3_dk_draw(const uint32_t* raw, const Gow3Draw* d) {
         color[cb]->swapped = sw.r == AmdGpu::CompSwizzle::Blue && sw.b == AmdGpu::CompSwizzle::Red;
     }
     if (depth) depth = TargetLookup(regs.depth_buffer.DepthAddress());
+    {
+        Target* const bound[5] = {color[0], color[1], color[2], color[3], depth};
+        JoinTargetScales(bound, 5);
+    }
     {
         uint64_t first = 0;
         for (u32 cb = 0; cb < 4 && !first; cb++)
