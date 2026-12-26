@@ -4,7 +4,7 @@ The full guide, with help, is the README at the top of this project: https://git
 
 YOU NEED
   God of War III Remastered for PS4, CUSA01623 (US) or CUSA01715 (Europe), with update 01.02, decrypted.
-  Docker Desktop, open. GowIIINx2.nro from the project's Releases, in this folder.
+  Docker Desktop, open. GowIIINx2.nro in this folder: the PC kit of the release already has it.
 
 IN SHORT
   1. Drag the game folder (the one with eboot.bin) onto 1-make-game-file.bat.

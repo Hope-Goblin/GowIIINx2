@@ -4,8 +4,8 @@
 A free, open-source port by [Hope Goblin](https://github.com/Hope-Goblin).
 
 > [!TIP]
-> **First time?** Get `GowIIINx2.nro` from the [latest release](https://github.com/Hope-Goblin/GowIIINx2/releases/latest), then make the game's own files from your copy with the
-> PC kit: [Making your game files](#making-your-game-files). It takes two drag-and-drops and Docker Desktop.
+> **First time?** Get the ZIP ending in **`-PC-kit.zip`** from the [latest release](https://github.com/Hope-Goblin/GowIIINx2/releases/latest). It has the program, and it makes the
+> game's own files from your copy: [Making your game files](#making-your-game-files). It takes two drag-and-drops and Docker Desktop.
 > **Already playing?** Choose **Update** on the start screen.
 
 1. Make `game.bin` and `boot-linked.bin` on your PC from your own game folder.
@@ -29,7 +29,7 @@ The game runs directly from the card. Keep the CUSA folder there.
 | Console | A Nintendo Switch 2 running [kaiHEN](https://github.com/ouncebrew/kaihen) from **November 27, 2026 or later**. |
 | Storage | An **exFAT SD card** with about **52 GB free** for the direct copy, including about 50 GB for the game. |
 | PC | Windows or Linux, with [Docker Desktop](https://www.docker.com/products/docker-desktop/) and about 8 GB free. |
-| Download | `GowIIINx2.nro` from the [latest release](https://github.com/Hope-Goblin/GowIIINx2/releases/latest), and the source (**Code → Download ZIP**), which has the PC kit. |
+| Download | The ZIP ending in `-PC-kit.zip` from the [latest release](https://github.com/Hope-Goblin/GowIIINx2/releases/latest). |
 
 If you're new to homebrew, read the warnings on the kaiHEN project page before setting it up.
 
@@ -129,10 +129,9 @@ the optional PC transfer tool.
 
 You do this once on a PC. Later updates of the port normally keep these files.
 
-1. Download the source via **Code → Download ZIP**. Extract it to a short path such as `C:\GowIIINx2`.
+1. Download the ZIP ending in **`-PC-kit.zip`** from the [latest release](https://github.com/Hope-Goblin/GowIIINx2/releases/latest). Extract it to a short path such as `C:\GowIIINx2`.
 2. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), allow about 8 GB free on the PC and wait for **Engine running**.
-3. Put the standalone [`GowIIINx2.nro`](https://github.com/Hope-Goblin/GowIIINx2/releases/latest) in `switch2\kit`.
-4. Supply both the game and update **01.02**, merged or in sibling folders. Open `switch2\kit`.
+3. Supply both the game and update **01.02**, merged or in sibling folders. Open `switch2\kit`.
 
 ### Step 1: make your game file
 
