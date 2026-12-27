@@ -22,7 +22,7 @@ If you already play on this card, [back up your saves](#updating) before updatin
 | `/gow3-game/` | **Your PS4 game.** Copy the whole CUSA folder here and leave it on the card. The game reads it directly. |
 | `/switch/gow3/` | **The port's files.** Leave this folder as extracted. The SD ZIP already puts `game.bin`, `boot-linked.bin` and the other runtime files here. |
 
-You can ignore **`GAME FILES GO HERE.txt`** in `/switch/gow3/`. It refers to the runtime files already included in the ZIP. Your CUSA folder goes only in `/gow3-game/`.
+Open `/gow3-game/` and put your CUSA folder next to **`GAME FILES GO HERE.txt`**. If an older ZIP left a copy of that note under `/switch/gow3/`, you can ignore it.
 
 ## Which version of the game?
 
