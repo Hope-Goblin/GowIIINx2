@@ -36,7 +36,7 @@ int nx_clock_is_system(void);
 enum {
     IT_RESOLUTION, IT_DYNAMIC, IT_FPS,
     IT_SHADOWS, IT_BLUR, IT_DOF, IT_BLOOM,
-    IT_CUTSCENES, IT_VIBRATION, IT_TAP, IT_HEALTH,
+    IT_BUTTONS, IT_CUTSCENES, IT_VIBRATION, IT_TAP, IT_HEALTH,
     IT_LANGUAGE, IT_OVL_FPS, IT_OVL_SH, IT_LOG, IT_DIAG, IT_CAMREC, IT_RESET_ALL,
     IT_CLOCK_MODE, IT_CPU, IT_GPU, IT_MEM,
 };
@@ -46,7 +46,7 @@ enum { TAB_IMAGE, TAB_EFFECTS, TAB_GAME, TAB_SYSTEM, TAB_COUNT, TAB_CLOCK = -1 }
 static const int k_tab_items[TAB_COUNT][TAB_ITEMS + 1] = {
     {IT_RESOLUTION, IT_DYNAMIC, IT_FPS, -1},
     {IT_DOF, IT_BLOOM, IT_SHADOWS, IT_BLUR, -1},
-    {IT_CUTSCENES, IT_VIBRATION, IT_TAP, IT_HEALTH, -1},
+    {IT_BUTTONS, IT_CUTSCENES, IT_VIBRATION, IT_TAP, IT_HEALTH, -1},
     {IT_LANGUAGE, IT_OVL_FPS, IT_LOG, IT_DIAG, IT_RESET_ALL, -1},
 };
 static const int k_lines[] = {720, 810, 900, 1080};
@@ -56,7 +56,7 @@ static const int k_tab_items[TAB_COUNT][TAB_ITEMS + 1] = {
     {IT_RESOLUTION, IT_FPS, IT_OVL_FPS, IT_OVL_SH, -1},
     {IT_DOF, IT_BLOOM, IT_SHADOWS, IT_BLUR, -1},
     {IT_CLOCK_MODE, IT_CPU, IT_GPU, IT_MEM, -1},
-    {IT_CUTSCENES, IT_VIBRATION, IT_TAP, IT_HEALTH, -1},
+    {IT_BUTTONS, IT_CUTSCENES, IT_VIBRATION, IT_TAP, IT_HEALTH, -1},
     {IT_LANGUAGE, IT_LOG, IT_DIAG, IT_CAMREC, IT_RESET_ALL, -1},
 };
 static const int k_lines[] = {360, 405, 477, 540, 720};
@@ -70,7 +70,7 @@ static uint32_t s_panel[UI_PANEL_W * UI_PANEL_H];
 static uint32_t s_version;
 static volatile int s_active, s_request;
 static int s_live; /* over the game (else on the start screen, before the renderer) */
-static int s_tab, s_focus, s_dirty, s_lines_at_start = -1;
+static int s_tab, s_focus, s_dirty, s_lines_at_start = -1, s_buttons_at_start = -1;
 static uint64_t s_open_ns, s_repeat_ns, s_clock_draw_ns;
 static uint64_t s_repeat_bits;
 static char s_status[128];
@@ -185,6 +185,7 @@ static int *flag_of(int item) {
     case IT_CUTSCENES: return &g_settings.skip_cutscenes;
     case IT_VIBRATION: return &g_settings.vibration;
     case IT_TAP: return &g_settings.tap_help;
+    case IT_BUTTONS: return &g_settings.switch_buttons;
     case IT_OVL_FPS: return &g_settings.overlay_fps;
     case IT_OVL_SH: return &g_settings.overlay_shaders;
     case IT_LOG: return &g_settings.detailed_log;
@@ -198,6 +199,7 @@ static void value_text(int item, char *out, size_t size) {
     const int *flag = flag_of(item);
     if (flag) {
         if (item == IT_DYNAMIC && *flag) snprintf(out, size, "%dp - %dp", g_settings.lines * 5 / 6, g_settings.lines);
+        else if (item == IT_BUTTONS) snprintf(out, size, "%s", *flag ? "Switch" : "PlayStation");
         else snprintf(out, size, "%s", *flag ? on : off);
         return;
     }
@@ -246,6 +248,7 @@ static const char *label(int item) {
     case IT_BLUR: return L("Desfoque de movimento", "Motion blur", "Desenfoque de movimiento");
     case IT_DOF: return L("Profundidade de campo", "Depth of field", "Profundidad de campo");
     case IT_BLOOM: return L("Brilho das luzes (bloom)", "Light glow (bloom)", "Resplandor (bloom)");
+    case IT_BUTTONS: return L("Imagens dos botões", "Button pictures", "Dibujos de los botones");
     case IT_CUTSCENES: return L("Pular os filmes", "Skip the films", "Saltar las películas");
     case IT_VIBRATION: return L("Vibração", "Vibration", "Vibración");
     case IT_TAP: return L("Ajuda ao apertar rápido", "Rapid press help", "Ayuda al pulsar rápido");
@@ -295,12 +298,18 @@ static const char *hint(int item) {
     case IT_BLOOM: return L("Brilho em volta das luzes e do fogo. Desligado: menos trabalho para a GPU.",
                             "Glow around lights and fire. Off: less work for the GPU.",
                             "Resplandor alrededor de luces y fuego. Desactivado: menos trabajo para la GPU.");
+    case IT_BUTTONS:
+        return s_live && g_settings.switch_buttons != s_buttons_at_start
+                   ? L("Vale na próxima vez que o jogo abrir.", "Applies the next time the game starts.", "Se aplica la próxima vez que abras el juego.")
+                   : L("Os botões que o jogo mostra na tela. Os controles não mudam. Mudar pede reiniciar o jogo.",
+                       "The buttons the game shows on screen. The controls stay the same. A change needs the game restarted.",
+                       "Los botones que el juego muestra en pantalla. Los controles no cambian. Un cambio requiere reiniciar el juego.");
     case IT_CUTSCENES: return L("Pula os filmes assim que começam.", "Skips the films as soon as they start.",
                                 "Salta las películas en cuanto empiezan.");
     case IT_VIBRATION: return L("Vibração do controle.", "The controller's rumble.", "Vibración del mando.");
-    case IT_TAP: return L("Nas cenas de apertar o círculo sem parar, cada toque rápido conta duas vezes.",
-                          "When the game asks to press Circle over and over, each quick press counts twice.",
-                          "Cuando el juego pide pulsar el círculo sin parar, cada toque rápido cuenta dos veces.");
+    case IT_TAP: return L("Nas cenas de apertar A (círculo) sem parar, cada toque rápido conta duas vezes.",
+                          "When the game asks to press A (Circle) over and over, each quick press counts twice.",
+                          "Cuando el juego pide pulsar A (círculo) sin parar, cada toque rápido cuenta dos veces.");
     case IT_HEALTH: return L("Vida cheia o tempo todo. \"Todos\" inclui os inimigos.", "Full health all the time. \"Everyone\" includes the enemies.",
                              "Vida llena todo el tiempo. \"Todos\" incluye a los enemigos.");
     case IT_LANGUAGE: return L("O texto do jogo segue as Opções do próprio jogo.", "The game's own text follows the game's Options.",
@@ -490,7 +499,7 @@ static void open_menu(void) {
         return;
     }
     mutexLock(&s_lock);
-    if (s_lines_at_start < 0) s_lines_at_start = g_settings.lines;
+    if (s_lines_at_start < 0) s_lines_at_start = g_settings.lines, s_buttons_at_start = g_settings.switch_buttons;
     ui_options_open(1);
     s_repeat_bits = 0;
     s_open_ns = armTicksToNs(armGetSystemTick());

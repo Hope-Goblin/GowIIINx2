@@ -21,6 +21,7 @@
 #include "gow3_dk_ext.h"
 #include "../../include/ui_choice.h"
 #include "../../include/gow3_settings.h"
+#include "gow3_buttons.h"
 #include "gow3_glsl_opt.h"
 extern "C" volatile int g_gow3_videos_opened; /* hle_file.c: cinematic videos opened so far (A229) */
 extern "C" volatile uint64_t g_gow3_video_pictures; /* hle_thread.c: video decode calls so far (A231) */
@@ -138,6 +139,7 @@ bool g_skip_textures = false; /* sdmc:/switch/gow3/dk_skip_textures: every textu
 bool g_skip_ssbo_vs = false, g_skip_ssbo_ps = false; /* dk_skip_ssbo_vs / dk_skip_ssbo_ps: one stage only (debug) */
 bool g_ps_white = false;  /* sdmc:/switch/gow3/dk_ps_white: every pixel shader writes white, reads nothing (debug) */
 bool g_no_zcull = false;      /* sdmc:/switch/gow3/dk_no_zcull: queue without Zcull (debug) */
+bool g_switch_buttons = true; /* gow3_nx.ini button_pictures, read once (SwitchButtons) */
 bool g_ps_notex = false;   /* sdmc:/switch/gow3/dk_ps_notex: texture() calls of pixel shaders replaced by a constant (debug) */
 /* sdmc:/switch/gow3/dk_push_constants: per draw data written inline into fixed UBOs
  * (dkCmdBufPushConstants) instead of an upload ring range bound per draw (the default since the
@@ -6579,6 +6581,15 @@ void DumpCapturedTexture(const AmdGpu::Image& image) {
 }
 
 /* The decoded levels into `image` through the upload ring; false when the ring had no room */
+/* the Switch's button pictures over the game's (gow3_buttons.h) */
+void SwitchButtons(Gow3::DecodedImage& d) {
+    if (!g_switch_buttons || !d.block || d.volume || d.slices != 1) return;
+    if (!Gow3Buttons::Replace(d.width, d.height, d.elem, d.data)) return;
+    static int reported;
+    if (reported++ < 40)
+        Log("[deko3d] imagem de botao " + std::to_string(d.width) + "x" + std::to_string(d.height) + " trocada pela do Switch");
+}
+
 bool UploadTextureLevels(const DkImage& image, DkImageType type, const Gow3::DecodedImage& decoded) {
     for (uint32_t level = 0; level < decoded.levels; level++) {
         const std::vector<uint8_t>& data = decoded.data[level];
@@ -6741,7 +6752,7 @@ uint32_t GuestTextureDescriptor(const AmdGpu::Image& image, Kind kind, bool& int
             t.pending = false;
             g_tex_reloads++;
             if (Gow3::DecodeGuestImage(image, layered, g_texture_max_dim, again) &&
-                (VideoPattern(again, format, true, image.Address(), t.descriptor), true) &&
+                (VideoPattern(again, format, true, image.Address(), t.descriptor), SwitchButtons(again), true) &&
                 again.width == t.width && again.height == t.height && again.slices == t.slices && again.levels == t.levels &&
                 (t.cpu_pitch ? (WriteCpuLinear(t, again), true) : UploadTextureLevels(t.image, t.type, again))) {
                 if (g_tex_descfix) {
@@ -6847,6 +6858,7 @@ make_new:
     if (!Gow3::DecodeGuestImage(image, layered, g_texture_max_dim, decoded)) return 0;
     if (kind == Kind::Tex3D && !decoded.volume) return 0;
     VideoPattern(decoded, format, false, image.Address(), 0);
+    SwitchButtons(decoded);
 
     DkImageLayoutMaker maker;
     dkImageLayoutMakerDefaults(&maker, g_device);
@@ -11312,6 +11324,7 @@ extern "C" int gow3_dk_init(int window_width, int window_height) {
     g_scale_rg16f = FlagFile("dk_lum_escalada");
     /* the render scale: the menu's resolution (gow3_nx.ini, or the older dk_scale holding 0.25 to 1; A215) */
     g_scale = float(g_settings.lines) / 1080.f;
+    g_switch_buttons = g_settings.switch_buttons != 0;
     if (FlagFile("full_res")) g_scale = 1.0f;
     if (FILE* f = std::fopen("sdmc:/switch/gow3/render_scale", "r")) {
         float scale = 0.f;

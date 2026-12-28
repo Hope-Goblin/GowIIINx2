@@ -48,7 +48,7 @@ static void panel(const char *name, uint64_t press) {
 }
 int main(int argc, char **argv) {
     g_settings = (Gow3Settings){.lines = 1080, .fps_cap = 60, .overlay_fps = 1, .depth_of_field = 1, .bloom = 1, .clock_mode = 1, .vibration = 1,
-                                .dynamic_res = 1, .tap_help = 1, .language = argc > 1 ? atoi(argv[1]) : 0};
+                                .dynamic_res = 1, .tap_help = 1, .switch_buttons = 1, .language = argc > 1 ? atoi(argv[1]) : 0};
     double t = ms();
     if (!ui_start_open()) return 1;
     printf("open %.0f ms\n", ms() - t);
@@ -61,7 +61,8 @@ int main(int argc, char **argv) {
     ui_options_open(0);
     paint(&in), shot("options");
     ui_options_press(HidNpadButton_R), ui_options_press(UI_BTN_DOWN), ui_options_press(UI_BTN_DOWN), paint(&in), shot("effects");
-    ui_options_press(HidNpadButton_L), ui_options_press(HidNpadButton_L), paint(&in), shot("system");
+    ui_options_press(HidNpadButton_R), paint(&in), shot("game");
+    ui_options_press(HidNpadButton_R), paint(&in), shot("system");
     s_page = PAGE_SHADERS, paint(&in), shot("shaders");
     in.can_play = 0, in.shaders_ready = 0, in.can_compile = 1, paint(&in), shot("shaders_bad");
     in.shaders_other = 1, paint(&in), shot("shaders_other"), ui_start_ask_shaders(&in), shot("ask_other");

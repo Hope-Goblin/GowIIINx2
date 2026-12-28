@@ -48,6 +48,7 @@ typedef struct {
     int shadows;         /* the game's own shadow maps (x64ctx.c g_gfx_shadows) */
     int motion_blur;     /* the game's own motion blur (g_gfx_motion_blur) */
     int tap_help;        /* "tap Circle": quick presses count twice (hle_pad.c) */
+    int switch_buttons;  /* the button pictures in the game: 1 the Switch's, 0 the PlayStation's (at the next start; gow3_buttons.h) */
     int detailed_log;    /* the measurements in gow3.log every few seconds; off: the important lines only */
 } Gow3Settings;
 

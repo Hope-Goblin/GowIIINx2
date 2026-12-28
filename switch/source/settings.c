@@ -40,6 +40,7 @@ void gow3_settings_defaults(Gow3Settings *s) {
     s->shadows = 0;
     s->motion_blur = 0;
     s->tap_help = 1;
+    s->switch_buttons = 1;
     s->detailed_log = 0;
 #ifdef GOW3_SW2
     s->overlay_shaders = 0; /* the shaders come with the build: nothing to count */
@@ -106,6 +107,7 @@ static const struct {
     {"shadows", offsetof(Gow3Settings, shadows)},
     {"motion_blur", offsetof(Gow3Settings, motion_blur)},
     {"tap_help", offsetof(Gow3Settings, tap_help)},
+    {"button_pictures", offsetof(Gow3Settings, switch_buttons)},
     {"detailed_log", offsetof(Gow3Settings, detailed_log)},
 };
 #define KEY_COUNT (sizeof(k_keys) / sizeof(k_keys[0]))
@@ -133,6 +135,7 @@ static void sanitize(Gow3Settings *s) {
     s->shadows = s->shadows != 0;
     s->motion_blur = s->motion_blur != 0;
     s->tap_help = s->tap_help != 0;
+    s->switch_buttons = s->switch_buttons != 0;
     s->detailed_log = s->detailed_log != 0;
 }
 
@@ -174,12 +177,12 @@ void gow3_settings_load(void) {
         fprintf(g_gow3_log_file,
                 "[CONFIG] %s: %d linhas, fps %d, clocks %d/%d/%d, overlay fps %d sh %d, pular cutscenes %d, vida infinita %d, "
                 "profundidade de campo %d, bloom %d, modo de clock %s, idioma %s, vibracao %d, resolucao dinamica %d, sombras %d, "
-                "motion blur %d, ajuda do toque %d, log detalhado %d\n",
+                "motion blur %d, ajuda do toque %d, botoes do Switch %d, log detalhado %d\n",
                 from_ini ? "gow3_nx.ini" : "padrao/arquivos antigos", s.lines, s.fps_cap, s.cpu_mhz, s.gpu_mhz, s.mem_mhz,
                 s.overlay_fps, s.overlay_shaders, s.skip_cutscenes, s.infinite_health, s.depth_of_field, s.bloom,
                 s.clock_mode == GOW3_CLOCK_SYSTEM ? "manual (sistema)" : "padrao do projeto",
                 s.language == GOW3_LANG_AUTO ? "automatico" : gow3_lang_name(s.language), s.vibration,
-                s.dynamic_res, s.shadows, s.motion_blur, s.tap_help, s.detailed_log);
+                s.dynamic_res, s.shadows, s.motion_blur, s.tap_help, s.switch_buttons, s.detailed_log);
         gow3_log_flush();
     }
 }
@@ -192,7 +195,7 @@ int gow3_settings_save(void) {
                "# clock_mode: 0 padrao do projeto (o jogo usa cpu_mhz/gpu_mhz/mem_mhz, padrao 1785/768/1600),\n"
                "#   1 manual (o jogo nao mexe nos clocks: valem os do sistema ou do Horizon OC / sys-clk).\n"
                "# infinite_health: 0 desligada, 1 jogador, 3 todos. language: 0 automatico, 1 pt, 2 en, 3 es.\n"
-               "# vibration: 1 o controle vibra, 0 nunca.\n");
+               "# vibration: 1 o controle vibra, 0 nunca. button_pictures: 1 botoes do Switch, 0 do PlayStation (vale ao reiniciar).\n");
     for (size_t i = 0; i < KEY_COUNT; i++) fprintf(f, "%s=%d\n", k_keys[i].key, *field(&g_settings, i));
     const int ok = fclose(f) == 0;
     if (ok) {
